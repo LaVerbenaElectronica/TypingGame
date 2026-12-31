@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpaceType - Keyboard Shooter</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #080d24;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+h1 {
+    color: #48eaff;
+    margin: 15px;
+    letter-spacing: 3px;
+}
+
+#menu {
+    padding: 15px;
+}
+
+button, select {
+    background: #172d58;
+    color: white;
+    border: 2px solid #48eaff;
+    border-radius: 8px;
+    padding: 12px 20px;
+    margin: 5px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #28518d;
+}
+
+#stats {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    margin: 12px;
+    font-size: 17px;
+}
+
+#game {
+    position: relative;
+    width: min(95vw, 850px);
+    height: 480px;
+    margin: 15px auto;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 20% 30%, #ffffff66 1px, transparent 2px),
+        radial-gradient(circle at 70% 60%, #ffffff55 1px, transparent 2px),
+        linear-gradient(#101a43, #030718);
+    background-size: 80px 80px, 120px 120px, auto;
+    border: 2px solid #48eaff;
+    border-radius: 12px;
+}
+
+#ship {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 42px;
+}
+
+.target {
+    position: absolute;
+    font-size: 35px;
+    font-weight: bold;
+    color: #ffdf57;
+    text-shadow: 0 0 12px orange;
+    text-align: center;
+    min-width: 55px;
+}
+
+.target small {
+    display: block;
+    font-size: 10px;
+    color: #8deaff;
+    margin-top: 2px;
+}
+
+#feedback {
+    height: 30px;
+    font-size: 20px;
+    color: #48eaff;
+}
+
+#keyboard {
+    width: min(95vw, 850px);
+    margin: 15px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.row {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+}
+
+.key {
+    width: 42px;
+    height: 38px;
+    border-radius: 5px;
+    background: #172d58;
+    border: 1px solid #5578a8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.left { border-bottom: 4px solid #39baff; }
+.right { border-bottom: 4px solid #ff6b9b; }
+
+.active {
+    background: #ffcc32;
+    color: #111;
+    transform: scale(1.15);
+}
+
+#handInfo {
+    margin: 10px;
+    font-size: 17px;
+}
+
+#instructions {
+    max-width: 700px;
+    margin: 15px auto;
+    color: #b9c9ed;
+    line-height: 1.6;
+}
+
+#gameOver {
+    display: none;
+    padding: 20px;
+    font-size: 22px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🚀 SPACETYPE</h1>
+<p>THE KEYBOARD SHOOTER</p>
+
+<div id="menu">
+    <h3>Choose your training level</h3>
+
+    <button onclick="startGame(1)">LEVEL 1 - CADET</button>
+    <button onclick="startGame(2)">LEVEL 2 - PILOT</button>
+    <button onclick="startGame(3)">LEVEL 3 - COMMANDER</button>
+</div>
+
+<div id="stats">
+    <span>⭐ Score: <b id="score">0</b></span>
+    <span>🎯 Accuracy: <b id="accuracy">100%</b></span>
+    <span>🚀 Speed: <b id="speed">1</b></span>
+    <span>❤️ Lives: <b id="lives">5</b></span>
+</div>
+
+<div id="game">
+    <div id="ship">🚀</div>
+</div>
+
+<div id="feedback">Choose a level to start!</div>
+
+<div id="handInfo">
+    🔵 LEFT HAND &nbsp;&nbsp; 🔴 RIGHT HAND
+</div>
+
+<div id="keyboard">
+    <div class="row">
+        <div class="key left">Q</div>
+        <div class="key left">W</div>
+        <div class="key left">E</div>
+        <div class="key left">R</div>
+        <div class="key left">T</div>
+        <div class="key right">Y</div>
+        <div class="key right">U</div>
+        <div class="key right">I</div>
+        <div class="key right">O</div>
+        <div class="key right">P</div>
+    </div>
+
+    <div class="row">
+        <div class="key left">A</div>
+        <div class="key left">S</div>
+        <div class="key left">D</div>
+        <div class="key left">F</div>
+        <div class="key left">G</div>
+        <div class="key right">H</div>
+        <div class="key right">J</div>
+        <div class="key right">K</div>
+        <div class="key right">L</div>
+        <div class="key right">Ñ</div>
+    </div>
+
+    <div class="row">
+        <div class="key left">Z</div>
+        <div class="key left">X</div>
+        <div class="key left">C</div>
+        <div class="key left">V</div>
+        <div class="key left">B</div>
+        <div class="key right">N</div>
+        <div class="key right">M</div>
+        <div class="key right">,</div>
+        <div class="key right">.</div>
+        <div class="key right">-</div>
+    </div>
+</div>
+
+<div id="gameOver">
+    <h2>MISSION COMPLETE!</h2>
+    <p id="results"></p>
+    <button onclick="location.reload()">PLAY AGAIN</button>
+</div>
+
+<div id="instructions">
+    <p>
+    Destroy the enemy ships by typing the character displayed
+    on each spaceship. Use the correct finger and hand.
+    </p>
+    <p>
+    Keep your eyes on the screen, not on the keyboard!
+    </p>
+</div>
+
+<script>
+
+const game = document.getElementById("game");
+
+let level = 1;
+let score = 0;
+let lives = 5;
+let correct = 0;
+let mistakes = 0;
+let targets = [];
+let playing = false;
+let speed = 1;
+let lastSpawn = 0;
+let spawnInterval = 2300;
+let animation;
+let lastTime = 0;
+
+// Spanish keyboard character groups.
+// Left and right hand are deliberately separated.
+
+const groups = {
+
+    centerLeft: "asdfg",
+    centerRight: "hjklñ",
+
+    upperLeft: "qwert",
+    upperRight: "yuiop",
+
+    lowerLeft: "zxcvb",
+    lowerRight: "nm,.-",
+
+    numbers: "1234567890",
+
+    symbolsLeft: ["(", "[", "{", "<", "=", "+", "*"],
+    symbolsRight: [")", "]", "}", ">", ":", ";", "/", "?"]
+
+};
+
+// Characters and their keyboard hand.
+
+function getHand(char) {
+
+    const left =
+        "qwertasdfgzxcvb12345([{<";
+
+    const right =
+        "yuiophjklñnm,.-67890)]}>:;/?";
+
+    if (left.includes(char)) return "LEFT";
+    if (right.includes(char)) return "RIGHT";
+
+    return "RIGHT";
+}
+
+// Build available characters according to level.
+
+function getCharacters() {
+
+    let chars = [
+        ...groups.centerLeft,
+        ...groups.centerRight
+    ];
+
+    if (level >= 2) {
+        chars.push(
+            ...groups.upperLeft,
+            ...groups.upperRight,
+            ...groups.lowerLeft,
+            ...groups.lowerRight
+        );
+    }
+
+    if (level >= 3) {
+        chars.push(
+            ...groups.numbers,
+            ...groups.symbolsLeft,
+            ...groups.symbolsRight
+        );
+    }
+
+    return chars;
+}
+
+function startGame(selectedLevel) {
+
+    cancelAnimationFrame(animation);
+
+    level = selectedLevel;
+    score = 0;
+    lives = 5;
+    correct = 0;
+    mistakes = 0;
+    targets = [];
+    speed = 1;
+
+    playing = true;
+
+    spawnInterval = level === 1 ? 2500 :
+                    level === 2 ? 2000 : 1600;
+
+    document.getElementById("gameOver").style.display = "none";
+
+    document.getElementById("menu").style.display = "none";
+
+    document.querySelectorAll(".target").forEach(t => t.remove());
+
+    updateStats();
+
+    document.getElementById("feedback").textContent =
+        "Get ready! Destroy the enemy ships!";
+
+    lastTime = performance.now();
+
+    animation = requestAnimationFrame(loop);
+}
+
+function spawnTarget() {
+
+    const chars = getCharacters();
+
+    const char = chars[Math.floor(Math.random() * chars.length)];
+
+    const target = document.createElement("div");
+
+    target.className = "target";
+
+    target.innerHTML =
+        char === " " ? "SPACE" :
+        char +
+        "<small>" + getHand(char) + " HAND</small>";
+
+    const x = 20 + Math.random() * (game.clientWidth - 80);
+
+    target.style.left = x + "px";
+    target.style.top = "0px";
+
+    game.appendChild(target);
+
+    targets.push({
+        char: char,
+        element: target,
+        y: 0
+    });
+
+    document.getElementById("feedback").textContent =
+        "Type: " + char + "  |  " + getHand(char) + " HAND";
+}
+
+function loop(time) {
+
+    if (!playing) return;
+
+    const delta = Math.min((time - lastTime) / 16.67, 3);
+
+    lastTime = time;
+
+    if (time - lastSpawn > spawnInterval) {
+        spawnTarget();
+        lastSpawn = time;
+    }
+
+    const baseSpeed =
+        level === 1 ? 0.65 :
+        level === 2 ? 0.85 : 1.05;
+
+    const fallingSpeed = baseSpeed * speed;
+
+    targets.forEach(target => {
+
+        target.y += fallingSpeed * delta;
+
+        target.element.style.top = target.y + "px";
+
+    });
+
+    targets = targets.filter(target => {
+
+        if (target.y > 395) {
+
+            target.element.remove();
+
+            lives--;
+
+            updateStats();
+
+            if (lives <= 0) endGame();
+
+            return false;
+        }
+
+        return true;
+    });
+
+    animation = requestAnimationFrame(loop);
+}
+
+// Shooting mechanic: correct key destroys target.
+
+document.addEventListener("keydown", function(event) {
+
+    if (!playing) return;
+
+    if (event.ctrlKey || event.metaKey) return;
+
+    if (event.key === "Alt" || event.key === "Shift") return;
+
+    // Use the actual character produced by the Spanish keyboard.
+    // AltGr combinations are supported through event.key.
+
+    let pressed = event.key.toLowerCase();
+
+    const index = targets.findIndex(t => t.char === pressed);
+
+    if (index !== -1) {
+
+        const target = targets[index];
+
+        target.element.remove();
+
+        targets.splice(index, 1);
+
+        score += 10;
+        correct++;
+
+        document.getElementById("feedback").textContent =
+            "💥 DIRECT HIT! +10 POINTS";
+
+        // Reward good performance with gradual speed increase.
+
+        if (correct % 8 === 0) {
+
+            speed = Math.min(speed + 0.12, 3);
+
+            document.getElementById("feedback").textContent =
+                "🚀 SPEED BONUS! WELL DONE!";
+        }
+
+    } else {
+
+        mistakes++;
+
+        document.getElementById("feedback").textContent =
+            "❌ Try again! Find the correct key.";
+
+    }
+
+    updateStats();
+
+});
+
+// Statistics.
+
+function updateStats() {
+
+    document.getElementById("score").textContent = score;
+
+    document.getElementById("lives").textContent = lives;
+
+    document.getElementById("speed").textContent =
+        speed.toFixed(1) + "x";
+
+    const total = correct + mistakes;
+
+    const accuracy = total === 0 ? 100 :
+        Math.round(correct / total * 100);
+
+    document.getElementById("accuracy").textContent =
+        accuracy + "%";
+
+}
+
+// End game.
+
+function endGame() {
+
+    playing = false;
+
+    cancelAnimationFrame(animation);
+
+    document.getElementById("gameOver").style.display = "block";
+
+    const total = correct + mistakes;
+
+    const accuracy = total === 0 ? 100 :
+        Math.round(correct / total * 100);
+
+    document.getElementById("results").innerHTML =
+        "Score: " + score +
+        "<br>Correct shots: " + correct +
+        "<br>Accuracy: " + accuracy + "%" +
+        "<br>Level: " + level;
+
+}
+
+</script>
+
+</body>
+</html>
